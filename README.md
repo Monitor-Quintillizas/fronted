@@ -288,28 +288,3 @@ npm run lint
 # Compilación optimizada para producción
 npm run build
 ```
-
----
-
-## 11. Banco de Preguntas y Respuestas (Frontend)
-
-1. **¿Qué es un componente y en qué se diferencia de una función normal?**  
-   *Respuesta:* Un componente es una función reutilizable que retorna elementos de interfaz en formato JSX y participa en el ciclo de vida reactivo de React. A diferencia de una función ordinaria de JavaScript que solo ejecuta instrucciones o cálculos matemáticos, un componente se enlaza al Virtual DOM para proyectar y actualizar la interfaz visual de forma declarativa.
-
-2. **¿Qué es el estado (`useState`) y por qué no se utiliza una variable común?**  
-   *Respuesta:* Las variables estándar de JavaScript se destruyen y re-inicializan cada vez que la función del componente se ejecuta, y modificarlas no le notifica al motor de React que debe re-dibujar la pantalla. `useState` preserva el dato en memoria entre renderizados y, cuando se invoca su función modificadora (`setState`), React agenda un nuevo renderizado para actualizar la vista con el nuevo valor.
-
-3. **¿Qué diferencia existe entre las *props* y el *estado*?**  
-   *Respuesta:* Las *props* son parámetros inmutables de solo lectura enviados desde un componente padre hacia un componente hijo (flujo de datos unidireccional descendente). El *estado* es interno, mutable y administrado por el propio componente que lo declara.
-
-4. **¿Qué es `useEffect` y para qué sirve su arreglo de dependencias?**  
-   *Respuesta:* Es un Hook para ejecutar efectos secundarios (peticiones HTTP, temporizadores, suscripciones) tras la renderización del componente. Su arreglo de dependencias controla el momento de ejecución: si está vacío (`[]`), se ejecuta solo una vez al montarse el componente; si contiene variables (`[hostId]`), se vuelve a disparar cada vez que alguna de esas variables cambie de valor.
-
-5. **¿Qué hace el `return` que se coloca dentro de un `useEffect`?**  
-   *Respuesta:* Es la **función de limpieza (*cleanup function*)**. Se ejecuta inmediatamente antes de que el componente sea desmontado del DOM o antes de re-ejecutar el efecto. En el hook `useMetrics.js`, se usa `clearInterval(timer)` para apagar las peticiones periódicas y evitar fugas de memoria (*memory leaks*) en el navegador.
-
-6. **¿Qué es una promesa y qué hace `async/await`?**  
-   *Respuesta:* Una promesa es un objeto que representa la eventual finalización (exitosa o con error) de una operación asíncrona. La sintaxis `async/await` es azúcar sintáctico sobre las promesas que permite escribir código asíncrono con estructura secuencial y legible, facilitando el manejo de errores mediante bloques `try/catch`.
-
-7. **¿Por qué las peticiones se realizan desde la carpeta `services/` y no directo en el componente?**  
-   *Respuesta:* Aplica el principio de **Separación de Responsabilidades**. Centraliza la configuración de red (baseURL, cabeceras de autorización Bearer, timeouts), desacopla la capa de presentación visual de la capa de comunicación y facilita el mantenimiento y reutilización del código.
