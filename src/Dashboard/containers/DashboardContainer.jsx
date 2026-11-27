@@ -7,6 +7,7 @@ import DashboardHeader from '../components/DashboardHeader';
 import ComponentList from '../components/ComponentList';
 import ComponentDetail from '../components/ComponentDetail';
 import CardsView from '../components/CardsView';
+import HostStatusEmptyState from '../components/HostStatusEmptyState';
 
 export default function DashboardContainer() {
   const {
@@ -16,6 +17,10 @@ export default function DashboardContainer() {
     dismissAlert,
     metrics,
     loading,
+    error,
+    hasNoReadings,
+    hasMetrics,
+    isOnline,
     alertTriggered,
     activeAlerts,
     lastUpdated,
@@ -32,6 +37,8 @@ export default function DashboardContainer() {
     handleViewModeChange
   } = useDashboard();
 
+  const showLiveDashboard = hasMetrics && isOnline && !error;
+
   return (
     <div className="min-h-screen bg-slate-950 pb-12 font-sans text-slate-100 relative overflow-x-hidden">
       <WallpaperBackground bgImage={currentTheme.bgImage} />
@@ -47,13 +54,15 @@ export default function DashboardContainer() {
         />
 
         <main className="max-w-7xl mx-auto px-4 lg:px-8 space-y-4">
-          <AlertBanner
-            alertTriggered={alertTriggered}
-            dismissAlert={dismissAlert}
-            activeAlerts={activeAlerts}
-            hostnameDisplay={hostnameDisplay}
-            onDismiss={handleDismissAlert}
-          />
+          {showLiveDashboard && (
+            <AlertBanner
+              alertTriggered={alertTriggered}
+              dismissAlert={dismissAlert}
+              activeAlerts={activeAlerts}
+              hostnameDisplay={hostnameDisplay}
+              onDismiss={handleDismissAlert}
+            />
+          )}
 
           <DashboardHeader
             hostnameDisplay={hostnameDisplay}
@@ -64,9 +73,20 @@ export default function DashboardContainer() {
             onViewModeChange={handleViewModeChange}
             onRefetch={refetch}
             loading={loading}
+            isOnline={isOnline}
+            hasMetrics={hasMetrics}
           />
 
-          {viewMode === 'taskmgr' ? (
+          {!showLiveDashboard ? (
+            <HostStatusEmptyState
+              selectedHost={selectedHost}
+              hasNoReadings={hasNoReadings}
+              isOnline={isOnline}
+              error={error}
+              loading={loading}
+              onRefetch={refetch}
+            />
+          ) : viewMode === 'taskmgr' ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
               <ComponentList
                 componentsConfig={componentsConfig}

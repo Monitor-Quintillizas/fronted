@@ -1,40 +1,77 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useGetHostsQuery } from '../../services/metricsApi';
+import { isHostOnline } from '../../Navbar/utils/hostStatus';
 import { useMetrics } from './useMetrics';
 import { getComponentsConfig } from './componentsConfig';
 import { formatUptime } from './formatUptime';
 
 export const DEFAULT_HOST = {
   host_id: 1,
-  hostname: 'Evangelin (Mi PC)',
+  hostname: 'Equipo Principal',
   ip_address: '127.0.0.1',
-  operating_system: 'Windows 11 (AMD64)'
+  operating_system: 'Cargando...'
 };
 
 export const useDashboard = () => {
-  const [selectedHost, setSelectedHost] = useState(DEFAULT_HOST);
+  const { data: hosts = [], isLoading: hostsLoading, refetch: refetchHosts } = useGetHostsQuery(undefined, {
+    pollingInterval: 5000
+  });
+
+  const [selectedHostId, setSelectedHostId] = useState(null);
   const [activeTab, setActiveTab] = useState('cpu');
   const [viewMode, setViewMode] = useState('taskmgr');
   const [dismissAlert, setDismissAlert] = useState(false);
 
+  const selectedHost =
+    (selectedHostId !== null && hosts.find((h) => h.host_id === selectedHostId)) ||
+    hosts.find((h) => isHostOnline(h)) ||
+    hosts[0] ||
+    DEFAULT_HOST;
+
+  const activeHostId = hosts.length > 0 ? selectedHost.host_id : null;
+
   const {
     metrics,
-    loading,
+    loading: metricsLoading,
     error,
+    hasNoReadings,
     alertTriggered,
     activeAlerts,
     lastUpdated,
     liveChartData,
     refetch
-  } = useMetrics(selectedHost.host_id, 2500);
+  } = useMetrics(activeHostId, 2500);
 
-  const hostnameDisplay = metrics?.hostname ? `${metrics.hostname} (Mi PC)` : selectedHost.hostname;
-  const osDisplay = metrics?.os_name || selectedHost.operating_system;
+  const loading = hostsLoading || metricsLoading;
+  const hasMetrics = Boolean(metrics) && !hasNoReadings;
+  const isOnline =
+    hasMetrics &&
+    (typeof metrics.is_online === 'boolean'
+      ? metrics.is_online
+      : isHostOnline(selectedHost));
+
+  useEffect(() => {
+    if (
+      metrics &&
+      typeof metrics.is_online === 'boolean' &&
+      selectedHost?.host_id === metrics.host_id &&
+      typeof selectedHost?.is_online === 'boolean' &&
+      metrics.is_online !== selectedHost.is_online
+    ) {
+      refetchHosts();
+    }
+  }, [metrics, selectedHost, refetchHosts]);
+
+  const hostnameDisplay = metrics?.hostname || selectedHost.hostname;
+  const osDisplay = metrics?.os_name || selectedHost.operating_system || 'SO desconocido';
   const componentsConfig = getComponentsConfig(metrics, selectedHost, osDisplay);
   const currentTheme = componentsConfig[activeTab] || componentsConfig.cpu;
   const uptimeFormatted = formatUptime(metrics?.uptime_seconds);
 
   const handleSelectHost = (host) => {
-    setSelectedHost(host);
+    if (host?.host_id) {
+      setSelectedHostId(host.host_id);
+    }
     setDismissAlert(false);
   };
 
@@ -52,7 +89,6 @@ export const useDashboard = () => {
 
   return {
     selectedHost,
-    setSelectedHost,
     activeTab,
     setActiveTab,
     viewMode,
@@ -62,6 +98,9 @@ export const useDashboard = () => {
     metrics,
     loading,
     error,
+    hasNoReadings,
+    hasMetrics,
+    isOnline,
     alertTriggered,
     activeAlerts,
     lastUpdated,

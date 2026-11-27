@@ -1,7 +1,10 @@
 export const formatUptime = (seconds) => {
-  if (!seconds) return '14:22:10';
-  const hrs = Math.floor(seconds / 3600);
-  const mins = Math.floor((seconds % 3600) / 60);
-  const secs = seconds % 60;
+  if (seconds === null || seconds === undefined || Number.isNaN(Number(seconds))) {
+    return 'N/D';
+  }
+  const total = Math.max(0, Math.floor(Number(seconds)));
+  const hrs = Math.floor(total / 3600);
+  const mins = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
   return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 };

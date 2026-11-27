@@ -4,17 +4,19 @@ import { useGetMetricsQuery } from '../../services/metricsApi';
 /**
  * Custom Hook: useMetrics (adaptado a RTK Query)
  * Conserva el buffer de los últimos 30 puntos para la gráfica estilo Administrador de Tareas
- * y el filtro de desconexión tras 3 fallos consecutivos, sustituyendo setInterval por pollingInterval.
+ * y distingue lecturas inexistentes (404) de errores de conexión.
  */
-export function useMetrics(hostId = 1, intervalMs = 2500) {
+export function useMetrics(hostId = null, intervalMs = 2500) {
   const {
     data: res,
     isLoading,
+    isFetching,
     isError,
     error: queryError,
     refetch,
   } = useGetMetricsQuery(hostId, {
     pollingInterval: intervalMs,
+    skip: !hostId,
   });
 
   const [liveChartData, setLiveChartData] = useState([]);
@@ -24,9 +26,22 @@ export function useMetrics(hostId = 1, intervalMs = 2500) {
   const consecutiveFailuresRef = useRef(0);
   const lastProcessedStampRef = useRef(null);
 
-  // Procesamiento de respuesta válida y alimentación del buffer
   useEffect(() => {
-    if (res && res.ok && res.data) {
+    setLiveChartData([]);
+    setLastUpdated(null);
+    setReportedError(null);
+    consecutiveFailuresRef.current = 0;
+    lastProcessedStampRef.current = null;
+  }, [hostId]);
+
+  const hasNoReadings = Boolean(isError && queryError?.status === 404);
+  const currentMetrics =
+    !hasNoReadings && res?.ok && res?.data && res.data.host_id === hostId
+      ? res.data
+      : null;
+
+  useEffect(() => {
+    if (currentMetrics) {
       consecutiveFailuresRef.current = 0;
       setReportedError(null);
 
@@ -38,39 +53,44 @@ export function useMetrics(hostId = 1, intervalMs = 2500) {
       });
       setLastUpdated(timeStr);
 
-      // Usar referencia para evitar empujar puntos duplicados en el mismo tick
-      if (res !== lastProcessedStampRef.current) {
+      if (res !== lastProcessedStampRef.current && currentMetrics.is_online !== false) {
         lastProcessedStampRef.current = res;
         setLiveChartData((prev) => {
           const newPoint = {
-            time: timeStr.slice(3, 8), // mm:ss
-            cpu: Number(res.data.cpu_usage_pct) || 0,
-            ram: Number(res.data.ram_usage_pct) || 0,
-            disk: Number(res.data.disk_usage_pct) || 0,
+            time: timeStr.slice(3, 8),
+            cpu: Number(currentMetrics.cpu_usage_pct) || 0,
+            ram: Number(currentMetrics.ram_usage_pct) || 0,
+            disk: Number(currentMetrics.disk_usage_pct) || 0,
           };
           const updated = [...prev, newPoint];
           return updated.length > 30 ? updated.slice(updated.length - 30) : updated;
         });
       }
     }
-  }, [res]);
+  }, [res, currentMetrics]);
 
-  // Manejo de la regla de tolerancia a 3 fallos consecutivos
   useEffect(() => {
+    if (hasNoReadings) {
+      consecutiveFailuresRef.current = 0;
+      setReportedError(null);
+      return;
+    }
+
     if (isError) {
       consecutiveFailuresRef.current += 1;
       if (consecutiveFailuresRef.current >= 3) {
         setReportedError('El backend no responde tras múltiples intentos.');
       }
     }
-  }, [isError, queryError]);
+  }, [isError, hasNoReadings, queryError]);
 
   return {
-    metrics: res?.data ?? null,
-    loading: isLoading,
+    metrics: currentMetrics,
+    loading: isLoading || (isFetching && !currentMetrics && !hasNoReadings),
     error: reportedError,
-    alertTriggered: Boolean(res?.alert_triggered),
-    activeAlerts: res?.active_alerts ?? [],
+    hasNoReadings,
+    alertTriggered: Boolean(currentMetrics && res?.alert_triggered),
+    activeAlerts: currentMetrics ? (res?.active_alerts ?? []) : [],
     lastUpdated,
     liveChartData,
     refetch,

@@ -9,8 +9,28 @@ export default function DashboardHeader({
   viewMode,
   onViewModeChange,
   onRefetch,
-  loading
+  loading,
+  isOnline,
+  hasMetrics
 }) {
+  const statusLabel = isOnline
+    ? 'En línea'
+    : !hasMetrics
+      ? 'Sin lecturas'
+      : 'Desconectado';
+
+  const statusClasses = isOnline
+    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+    : !hasMetrics
+      ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+      : 'bg-rose-500/10 text-rose-400 border-rose-500/30';
+
+  const dotClasses = isOnline
+    ? 'bg-emerald-400 animate-pulse'
+    : !hasMetrics
+      ? 'bg-amber-400'
+      : 'bg-rose-400';
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/85 backdrop-blur-md border border-slate-800/90 rounded-none p-3.5 shadow-lg">
       <div className="flex items-center gap-3">
@@ -20,9 +40,9 @@ export default function DashboardHeader({
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-base font-bold text-white tracking-tight">{hostnameDisplay}</h1>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-none bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-              <span className="w-1.5 h-1.5 rounded-none bg-emerald-400 animate-pulse" />
-              Base de Datos Conectada
+            <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-none border ${statusClasses}`}>
+              <span className={`w-1.5 h-1.5 rounded-none ${dotClasses}`} />
+              {statusLabel}
             </span>
           </div>
           <p className="text-[11px] text-slate-400 font-mono mt-0.5">
