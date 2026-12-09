@@ -1,10 +1,24 @@
 export const getComponentsConfig = (metrics, selectedHost, osDisplay) => {
+  const netSent = metrics?.net_sent_kbps != null ? Number(metrics.net_sent_kbps) : null;
+  const netRecv = metrics?.net_recv_kbps != null ? Number(metrics.net_recv_kbps) : null;
+  const netTotalKbps =
+    netSent !== null || netRecv !== null ? Number(((netSent || 0) + (netRecv || 0)).toFixed(1)) : 0;
+  const linkSpeedLabel =
+    metrics?.net_link_speed_mbps != null
+      ? metrics.net_link_speed_mbps >= 1000
+        ? `${(metrics.net_link_speed_mbps / 1000).toFixed(1)} Gbps`
+        : `${metrics.net_link_speed_mbps} Mbps`
+      : 'Enlace N/D';
+
+  const gpuVramTotalGb =
+    metrics?.gpu_vram_total_mb != null ? (Number(metrics.gpu_vram_total_mb) / 1024).toFixed(1) : null;
+
   return {
     cpu: {
       id: 'cpu',
       title: 'CPU',
       subtitle: 'Procesador Principal',
-      fullName: `${osDisplay} • ${metrics?.cpu_cores_logical || 16} Procesadores Lógicos`,
+      fullName: `${osDisplay} • ${metrics?.cpu_cores_logical ?? '--'} Procesadores Lógicos`,
       color: '#EF5350', // Red
       colorLight: '#F87171',
       bgImage: '/backgrounds/itsuki_cpu.jpg',
@@ -22,7 +36,7 @@ export const getComponentsConfig = (metrics, selectedHost, osDisplay) => {
       id: 'ram',
       title: 'Memoria',
       subtitle: 'Memoria del Sistema',
-      fullName: `${metrics?.ram_total_mb ? (metrics.ram_total_mb / 1024).toFixed(1) + ' GB' : '32.0 GB'} DDR4/DDR5`,
+      fullName: `${metrics?.ram_total_mb != null ? (metrics.ram_total_mb / 1024).toFixed(1) + ' GB' : '-- GB'} RAM del Sistema`,
       color: '#38BDF8', // Blue / Cyan
       colorLight: '#7DD3FC',
       bgImage: '/backgrounds/miku_ram.jpg',
@@ -38,9 +52,9 @@ export const getComponentsConfig = (metrics, selectedHost, osDisplay) => {
     },
     disk: {
       id: 'disk',
-      title: 'Disco 0 (C:)',
+      title: 'Disco 0',
       subtitle: 'Almacenamiento Local',
-      fullName: `SSD NVMe Principal • ${metrics?.disk_total_gb || 474.4} GB`,
+      fullName: `Unidad del Sistema • ${metrics?.disk_total_gb != null ? metrics.disk_total_gb + ' GB' : '-- GB'}`,
       color: '#4ADE80', // Green
       colorLight: '#86EFAC',
       bgImage: '/backgrounds/yotsuba_disk.jpg',
@@ -56,9 +70,9 @@ export const getComponentsConfig = (metrics, selectedHost, osDisplay) => {
     },
     net: {
       id: 'net',
-      title: 'Ethernet',
+      title: metrics?.net_interface_name || 'Red',
       subtitle: 'Adaptador de Red',
-      fullName: `${selectedHost?.ip_address || '127.0.0.1'} • Enlace 1.0 Gbps`,
+      fullName: `${selectedHost?.ip_address || metrics?.ip_address || 'N/D'} • ${linkSpeedLabel}`,
       color: '#FBBF24', // Amber / Yellow
       colorLight: '#FDE68A',
       bgImage: '/backgrounds/ichika_net.jpg',
@@ -68,15 +82,17 @@ export const getComponentsConfig = (metrics, selectedHost, osDisplay) => {
       ringColor: 'ring-amber-500/40',
       badgeBg: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
       gradientId: 'netGradient',
-      unit: 'Kbps',
-      currentValue: 12.4,
-      sparkKey: 'cpu'
+      unit: ' Kbps',
+      currentValue: netTotalKbps,
+      sparkKey: 'net'
     },
     gpu: {
       id: 'gpu',
       title: 'GPU 0',
       subtitle: 'Motor Gráfico',
-      fullName: 'Acelerador Gráfico 3D & Video',
+      fullName: metrics?.gpu_name
+        ? `${metrics.gpu_name}${gpuVramTotalGb ? ` • ${gpuVramTotalGb} GB VRAM` : ''}`
+        : 'Sin datos de GPU reportados',
       color: '#C084FC', // Purple
       colorLight: '#E9D5FF',
       bgImage: '/backgrounds/nino_gpu.jpg',
@@ -87,8 +103,8 @@ export const getComponentsConfig = (metrics, selectedHost, osDisplay) => {
       badgeBg: 'bg-purple-500/10 text-purple-400 border-purple-500/30',
       gradientId: 'gpuGradient',
       unit: '%',
-      currentValue: 18.5,
-      sparkKey: 'ram'
+      currentValue: metrics?.gpu_usage_pct != null ? Number(metrics.gpu_usage_pct) : 0,
+      sparkKey: 'gpu'
     }
   };
 };

@@ -31,7 +31,9 @@ export default function ComponentDetail({
         </div>
 
         <div className="text-right">
-          <span className="text-[11px] text-slate-400 block font-mono">Utilización al 100%</span>
+          <span className="text-[11px] text-slate-400 block font-mono">
+            {currentTheme.unit === '%' ? 'Utilización' : 'Tráfico actual'}
+          </span>
           <span className="text-2xl font-extrabold font-mono text-white" style={{ color: currentTheme.colorLight }}>
             {currentTheme.currentValue}{currentTheme.unit}
           </span>

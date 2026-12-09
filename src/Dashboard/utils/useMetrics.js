@@ -56,11 +56,19 @@ export function useMetrics(hostId = null, intervalMs = 2500) {
       if (res !== lastProcessedStampRef.current && currentMetrics.is_online !== false) {
         lastProcessedStampRef.current = res;
         setLiveChartData((prev) => {
+          const netTotalKbps =
+            currentMetrics.net_sent_kbps != null || currentMetrics.net_recv_kbps != null
+              ? Number(
+                  ((Number(currentMetrics.net_sent_kbps) || 0) + (Number(currentMetrics.net_recv_kbps) || 0)).toFixed(1)
+                )
+              : 0;
           const newPoint = {
             time: timeStr.slice(3, 8),
             cpu: Number(currentMetrics.cpu_usage_pct) || 0,
             ram: Number(currentMetrics.ram_usage_pct) || 0,
             disk: Number(currentMetrics.disk_usage_pct) || 0,
+            net: netTotalKbps,
+            gpu: Number(currentMetrics.gpu_usage_pct) || 0,
           };
           const updated = [...prev, newPoint];
           return updated.length > 30 ? updated.slice(updated.length - 30) : updated;

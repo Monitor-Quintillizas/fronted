@@ -10,10 +10,12 @@ import {
 } from 'recharts';
 
 export default function ComponentChart({ liveChartData, currentTheme }) {
+  const isPercent = currentTheme.unit === '%';
+
   return (
     <div className="space-y-1.5">
       <div className="flex justify-between text-[10px] font-mono text-slate-400 px-1">
-        <span>100%</span>
+        <span>{isPercent ? '100%' : 'Tráfico (Kbps)'}</span>
         <span>Ventana de 60 segundos</span>
       </div>
 
@@ -28,7 +30,7 @@ export default function ComponentChart({ liveChartData, currentTheme }) {
             </defs>
             <CartesianGrid strokeDasharray="2 2" stroke="#334155" opacity={0.35} />
             <XAxis dataKey="time" hide />
-            <YAxis domain={[0, 100]} hide />
+            <YAxis domain={isPercent ? [0, 100] : [0, 'auto']} hide />
             <Tooltip
               contentStyle={{
                 backgroundColor: '#0f172a',
@@ -53,7 +55,7 @@ export default function ComponentChart({ liveChartData, currentTheme }) {
         </ResponsiveContainer>
 
         <div className="absolute bottom-1.5 left-2.5 text-[9px] font-mono text-slate-500">
-          0%
+          {isPercent ? '0%' : '0 Kbps'}
         </div>
       </div>
     </div>
