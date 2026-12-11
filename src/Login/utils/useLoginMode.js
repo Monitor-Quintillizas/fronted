@@ -5,11 +5,13 @@ export const useLoginMode = (initialMode = 'login') => {
 
   const switchToLogin = () => setMode('login');
   const switchToRegister = () => setMode('register');
+  const switchToRecover = () => setMode('recover');
 
   return {
     mode,
     setMode,
     switchToLogin,
-    switchToRegister
+    switchToRegister,
+    switchToRecover
   };
 };

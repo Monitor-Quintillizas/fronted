@@ -9,7 +9,8 @@ export default function LoginForm({
   onChangePassword,
   loading,
   onSubmit,
-  onSwitchToRegister
+  onSwitchToRegister,
+  onSwitchToRecover
 }) {
   return (
     <form onSubmit={onSubmit} className={styles.formLogin}>
@@ -33,9 +34,18 @@ export default function LoginForm({
       </div>
 
       <div className={styles.fieldGroup}>
-        <label className={styles.label}>
-          Contraseña
-        </label>
+        <div className={styles.labelRow}>
+          <label className={styles.label}>
+            Contraseña
+          </label>
+          <button
+            type="button"
+            onClick={onSwitchToRecover}
+            className={styles.forgotButton}
+          >
+            ¿Olvidaste tu contraseña?
+          </button>
+        </div>
         <div className={styles.inputWrapper}>
           <div className={styles.inputIconWrapper}>
             <Lock className={styles.inputIcon} />

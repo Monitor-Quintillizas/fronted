@@ -31,6 +31,15 @@ export const authApi = api.injectEndpoints({
       }),
     }),
 
+    recoverAccount: builder.mutation({
+      query: ({ username, email, new_password, confirm_password }) => ({
+        url: '',
+        method: 'POST',
+        params: { action: 'recover_account' },
+        body: { username, email, new_password, confirm_password },
+      }),
+    }),
+
     logout: builder.mutation({
       query: () => ({
         url: '',
@@ -99,6 +108,7 @@ export const authApi = api.injectEndpoints({
 export const {
   useLoginMutation,
   useRegisterMutation,
+  useRecoverAccountMutation,
   useLogoutMutation,
   useCheckSessionQuery,
   useLazyCheckSessionQuery,

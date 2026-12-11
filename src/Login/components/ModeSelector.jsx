@@ -1,5 +1,5 @@
 import React from 'react';
-import { LogIn, UserPlus } from 'lucide-react';
+import { LogIn, UserPlus, KeyRound } from 'lucide-react';
 import styles from '../styles/Login.module.css';
 
 export default function ModeSelector({ mode, onSelectMode }) {
@@ -21,6 +21,15 @@ export default function ModeSelector({ mode, onSelectMode }) {
       >
         <UserPlus className={styles.iconSmall} />
         <span>Crear Cuenta</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={() => onSelectMode('recover')}
+        className={`${styles.modeButton} ${mode === 'recover' ? styles.modeButtonActive : ''}`}
+      >
+        <KeyRound className={styles.iconSmall} />
+        <span>Recuperar</span>
       </button>
     </div>
   );
