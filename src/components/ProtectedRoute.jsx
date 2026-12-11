@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Loader2 } from 'lucide-react';
+import styles from './ProtectedRoute.module.css';
 
 /**
  * Componente de Protección de Rutas Privadas.
@@ -12,9 +13,9 @@ export const ProtectedRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-slate-400 gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-        <span className="text-xs font-mono">Verificando sesión...</span>
+      <div className={styles.loadingScreen}>
+        <Loader2 className={styles.spinner} />
+        <span className={styles.loadingText}>Verificando sesión...</span>
       </div>
     );
   }
