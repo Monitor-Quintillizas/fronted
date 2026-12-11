@@ -1,6 +1,31 @@
 import React from 'react';
 import { AlertTriangle, TrendingUp, TrendingDown } from 'lucide-react';
 import { calculateValidPercentage, METRIC_CARD_THEMES } from '../utils/metricHelpers';
+import styles from '../styles/Dashboard.module.css';
+
+const CARD_THEME_STYLES = {
+  cpu: {
+    cardHover: styles.metricCardCpu,
+    glow: styles.metricGlowCpu,
+    iconBox: styles.metricIconCpu,
+    badge: styles.metricBadgeCpu,
+    bar: styles.metricBarCpu
+  },
+  ram: {
+    cardHover: styles.metricCardRam,
+    glow: styles.metricGlowRam,
+    iconBox: styles.metricIconRam,
+    badge: styles.metricBadgeRam,
+    bar: styles.metricBarRam
+  },
+  disk: {
+    cardHover: styles.metricCardDisk,
+    glow: styles.metricGlowDisk,
+    iconBox: styles.metricIconDisk,
+    badge: styles.metricBadgeDisk,
+    bar: styles.metricBarDisk
+  }
+};
 
 export default function MetricCard({
   type = 'cpu',
@@ -17,60 +42,59 @@ export default function MetricCard({
   threshold = 80
 }) {
   const currentTheme = METRIC_CARD_THEMES[type] || METRIC_CARD_THEMES.cpu;
+  const styleTheme = CARD_THEME_STYLES[type] || CARD_THEME_STYLES.cpu;
   const IconComponent = currentTheme.icon;
   const isHighLoad = percentage >= threshold;
   const validPercentage = calculateValidPercentage(percentage);
 
-  return (
-    <div
-      className={`relative bg-slate-900/85 backdrop-blur-md rounded-none p-4 border border-slate-800 transition-all duration-200 ${currentTheme.hoverBorder} shadow-lg flex flex-col justify-between overflow-hidden`}
-    >
-      <div className={`absolute -right-6 -top-6 w-24 h-24 rounded-none opacity-10 blur-2xl pointer-events-none ${
-        type === 'cpu' ? 'bg-red-500' : type === 'ram' ? 'bg-sky-500' : 'bg-emerald-500'
-      }`} />
+  const trendVariant = trendUp
+    ? isHighLoad
+      ? styles.metricTrendAlert
+      : styles.metricTrendNeutral
+    : styles.metricTrendDown;
 
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className={`w-8 h-8 rounded-none flex items-center justify-center border ${currentTheme.iconBg}`}>
-            <IconComponent className="w-4 h-4" />
+  return (
+    <div className={`${styles.metricCard} ${styleTheme.cardHover}`}>
+      <div className={`${styles.metricCornerGlow} ${styleTheme.glow}`} />
+
+      <div className={styles.metricTopRow}>
+        <div className={styles.metricHeaderGroup}>
+          <div className={`${styles.metricIconBox} ${styleTheme.iconBox}`}>
+            <IconComponent className={styles.iconMedium} />
           </div>
           <div>
-            <h3 className="text-xs font-bold text-slate-100">{title}</h3>
-            <p className="text-[11px] text-slate-400 font-mono mt-0.5">{subtitle}</p>
+            <h3 className={styles.metricTitle}>{title}</h3>
+            <p className={styles.metricSubtitle}>{subtitle}</p>
           </div>
         </div>
 
         {isHighLoad ? (
-          <div className="flex items-center gap-1 px-1.5 py-0.2 rounded-none text-[10px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30 animate-pulse">
-            <AlertTriangle className="w-3 h-3" />
+          <div className={styles.metricBadgeAlert}>
+            <AlertTriangle className={styles.iconTiny} />
             <span>&gt;{threshold}%</span>
           </div>
         ) : (
-          <div className={`px-1.5 py-0.2 rounded-none text-[10px] font-semibold border ${currentTheme.badgeBg}`}>
+          <div className={`${styles.metricBadgeNormal} ${styleTheme.badge}`}>
             Normal
           </div>
         )}
       </div>
 
-      <div className="my-3">
-        <div className="flex items-baseline justify-between">
-          <span className="text-2xl font-extrabold font-mono tracking-tight text-white">{value}</span>
+      <div className={styles.metricMiddle}>
+        <div className={styles.metricValueRow}>
+          <span className={styles.metricValue}>{value}</span>
           {trend && (
-            <div className={`flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.2 rounded-none ${
-              trendUp
-                ? isHighLoad ? 'text-rose-400 bg-rose-500/10 border border-rose-500/20' : 'text-slate-300 bg-slate-800'
-                : 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20'
-            }`}>
-              {trendUp ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+            <div className={`${styles.metricTrend} ${trendVariant}`}>
+              {trendUp ? <TrendingUp className={styles.iconTiny} /> : <TrendingDown className={styles.iconTiny} />}
               <span>{trend}</span>
             </div>
           )}
         </div>
 
-        <div className="w-full h-1.5 bg-slate-800 rounded-none mt-2 overflow-hidden">
+        <div className={styles.metricProgressTrack}>
           <div
-            className={`h-full rounded-none transition-all duration-500 ${
-              isHighLoad ? 'bg-rose-500 shadow-sm shadow-rose-500/50' : `${currentTheme.barBg} shadow-sm ${currentTheme.barGlow}`
+            className={`${styles.metricProgressFill} ${
+              isHighLoad ? styles.metricBarAlert : styleTheme.bar
             }`}
             style={{ width: `${validPercentage}%` }}
           />
@@ -78,11 +102,11 @@ export default function MetricCard({
       </div>
 
       {details && details.length > 0 && (
-        <div className="pt-2.5 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-[11px]">
+        <div className={styles.metricDetailsGrid}>
           {details.map((item, index) => (
-            <div key={index} className="flex justify-between items-center">
-              <span className="text-slate-400">{item.label}:</span>
-              <span className="text-slate-200 font-mono font-medium">{item.value}</span>
+            <div key={index} className={styles.metricDetailRow}>
+              <span className={styles.metricDetailLabel}>{item.label}:</span>
+              <span className={styles.metricDetailValue}>{item.value}</span>
             </div>
           ))}
         </div>

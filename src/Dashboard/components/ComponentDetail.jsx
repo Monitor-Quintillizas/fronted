@@ -1,6 +1,23 @@
 import React from 'react';
 import ComponentChart from './ComponentChart';
 import ComponentSpecs from './ComponentSpecs';
+import styles from '../styles/Dashboard.module.css';
+
+const DETAIL_BORDER_STYLES = {
+  cpu: styles.detailBorderCpu,
+  ram: styles.detailBorderRam,
+  disk: styles.detailBorderDisk,
+  net: styles.detailBorderNet,
+  gpu: styles.detailBorderGpu
+};
+
+const DETAIL_BADGE_STYLES = {
+  cpu: styles.detailBadgeCpu,
+  ram: styles.detailBadgeRam,
+  disk: styles.detailBadgeDisk,
+  net: styles.detailBadgeNet,
+  gpu: styles.detailBadgeGpu
+};
 
 export default function ComponentDetail({
   currentTheme,
@@ -10,31 +27,33 @@ export default function ComponentDetail({
   selectedHost,
   uptimeFormatted
 }) {
+  const borderClass = DETAIL_BORDER_STYLES[currentTheme.id] || styles.detailBorderCpu;
+  const badgeClass = DETAIL_BADGE_STYLES[currentTheme.id] || styles.detailBadgeCpu;
+
   return (
-    <div
-      className={`lg:col-span-8 bg-slate-900/90 backdrop-blur-md border ${currentTheme.borderColor} rounded-none p-5 shadow-2xl space-y-4 relative overflow-hidden transition-all duration-300`}
-    >
+    <div className={`${styles.detailCard} ${borderClass}`}>
       {/* Encabezado del Componente */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+      <div className={styles.detailHeader}>
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-white tracking-tight">
+          <div className={styles.detailTitleRow}>
+            <h2 className={styles.detailTitle}>
               {currentTheme.title}
             </h2>
-            <span
-              className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-none border ${currentTheme.badgeBg}`}
-            >
+            <span className={`${styles.detailBadge} ${badgeClass}`}>
               {currentTheme.subtitle}
             </span>
           </div>
-          <p className="text-xs text-slate-300 font-mono mt-0.5">{currentTheme.fullName}</p>
+          <p className={styles.detailFullName}>{currentTheme.fullName}</p>
         </div>
 
-        <div className="text-right">
-          <span className="text-[11px] text-slate-400 block font-mono">
+        <div className={styles.detailCurrentBox}>
+          <span className={styles.detailCurrentLabel}>
             {currentTheme.unit === '%' ? 'Utilización' : 'Tráfico actual'}
           </span>
-          <span className="text-2xl font-extrabold font-mono text-white" style={{ color: currentTheme.colorLight }}>
+          <span
+            className={styles.detailCurrentValue}
+            style={{ color: currentTheme.colorLight }}
+          >
             {currentTheme.currentValue}{currentTheme.unit}
           </span>
         </div>

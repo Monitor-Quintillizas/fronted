@@ -1,5 +1,14 @@
 import React from 'react';
 import { ResponsiveContainer, AreaChart, Area } from 'recharts';
+import styles from '../styles/Dashboard.module.css';
+
+const ACTIVE_TAB_STYLES = {
+  cpu: styles.tabActiveCpu,
+  ram: styles.tabActiveRam,
+  disk: styles.tabActiveDisk,
+  net: styles.tabActiveNet,
+  gpu: styles.tabActiveGpu
+};
 
 export default function ComponentList({
   componentsConfig,
@@ -9,33 +18,31 @@ export default function ComponentList({
   liveChartData
 }) {
   return (
-    <div className="lg:col-span-4 space-y-2">
+    <div className={styles.componentList}>
       {Object.values(componentsConfig).map((tab) => {
         const isSelected = activeTab === tab.id;
+        const activeStyle = ACTIVE_TAB_STYLES[tab.id] || styles.tabActiveCpu;
+
         return (
           <button
             key={tab.id}
             type="button"
             onClick={() => onSelectTab(tab.id)}
-            className={`w-full text-left p-3 border transition-all cursor-pointer flex items-center justify-between gap-3 relative overflow-hidden rounded-none backdrop-blur-md ${
-              isSelected
-                ? `bg-slate-900/95 ${tab.borderColor} shadow-lg ${tab.activeShadow} ring-1 ${tab.ringColor}`
-                : 'bg-slate-900/70 border-slate-800/80 hover:bg-slate-900 hover:border-slate-700'
-            }`}
+            className={`${styles.tabButton} ${isSelected ? activeStyle : ''}`}
           >
             {isSelected && (
               <div
-                className="absolute left-0 top-0 bottom-0 w-1"
+                className={styles.tabActiveBar}
                 style={{ backgroundColor: tab.color }}
               />
             )}
 
-            <div className="space-y-0.5 pl-1.5">
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-xs text-slate-100">{tab.title}</span>
-                <span className="text-[10px] text-slate-400 font-mono">({tab.subtitle})</span>
+            <div className={styles.tabInfo}>
+              <div className={styles.tabTitleRow}>
+                <span className={styles.tabTitle}>{tab.title}</span>
+                <span className={styles.tabSubtitle}>({tab.subtitle})</span>
               </div>
-              <div className="text-lg font-mono font-bold text-white">
+              <div className={styles.tabValue}>
                 {tab.id === 'cpu'
                   ? `${metrics?.cpu_usage_pct ?? 0}%`
                   : tab.id === 'ram'
@@ -50,7 +57,7 @@ export default function ComponentList({
                   ? `${metrics.gpu_usage_pct}%`
                   : 'N/D'}
               </div>
-              <div className="text-[10px] text-slate-400 font-mono truncate max-w-[160px]">
+              <div className={styles.tabSubtext}>
                 {tab.id === 'cpu'
                   ? `${metrics?.cpu_cores_logical ?? '--'} Hilos${metrics?.cpu_freq_ghz != null ? ` • ${Number(metrics.cpu_freq_ghz).toFixed(2)} GHz` : ''}`
                   : tab.id === 'ram'
@@ -67,7 +74,7 @@ export default function ComponentList({
               </div>
             </div>
 
-            <div className="w-20 h-10 flex-shrink-0">
+            <div className={styles.tabSparkline}>
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={liveChartData}>
                   <Area

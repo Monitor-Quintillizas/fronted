@@ -1,9 +1,10 @@
 import React from 'react';
 import MetricCard from './MetricCard';
+import styles from '../styles/Dashboard.module.css';
 
 export default function CardsView({ metrics }) {
   return (
-    <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <section className={styles.cardsGrid}>
       <MetricCard
         type="cpu"
         title="Carga de CPU"

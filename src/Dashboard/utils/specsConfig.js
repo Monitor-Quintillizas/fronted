@@ -7,7 +7,7 @@ export const getSpecsForTab = (activeTab, metrics, selectedHost, uptimeFormatted
       { label: 'Procesadores Lógicos', value: metrics?.cpu_cores_logical != null ? `${metrics.cpu_cores_logical}` : 'N/D' },
       { label: 'Procesos', value: metrics?.process_count != null ? `${metrics.process_count}` : 'N/D' },
       { label: 'Subprocesos', value: metrics?.thread_count != null ? Number(metrics.thread_count).toLocaleString('es-MX') : 'N/D' },
-      { label: 'Sistema Operativo', value: metrics?.os_name || selectedHost?.operating_system || 'N/D', color: 'text-emerald-400' },
+      { label: 'Sistema Operativo', value: metrics?.os_name || selectedHost?.operating_system || 'N/D', tone: 'emerald' },
       { label: 'Tiempo Activo', value: uptimeFormatted || 'N/D' }
     ];
   }
@@ -30,7 +30,7 @@ export const getSpecsForTab = (activeTab, metrics, selectedHost, uptimeFormatted
       { label: 'Espacio Usado', value: metrics?.disk_used_gb != null ? `${metrics.disk_used_gb} GB` : 'N/D' },
       { label: 'Espacio Libre', value: metrics?.disk_free_gb != null ? `${metrics.disk_free_gb} GB` : 'N/D' },
       { label: 'Capacidad Total', value: metrics?.disk_total_gb != null ? `${metrics.disk_total_gb} GB` : 'N/D' },
-      { label: 'Uso (%)', value: metrics?.disk_usage_pct != null ? `${metrics.disk_usage_pct}%` : 'N/D', color: 'text-emerald-400' },
+      { label: 'Uso (%)', value: metrics?.disk_usage_pct != null ? `${metrics.disk_usage_pct}%` : 'N/D', tone: 'emerald' },
       { label: 'Lectura', value: metrics?.disk_read_kbps != null ? `${metrics.disk_read_kbps} KB/s` : 'N/D' },
       { label: 'Escritura', value: metrics?.disk_write_kbps != null ? `${metrics.disk_write_kbps} KB/s` : 'N/D' }
     ];
@@ -46,8 +46,8 @@ export const getSpecsForTab = (activeTab, metrics, selectedHost, uptimeFormatted
     return [
       { label: 'Dirección IPv4', value: selectedHost?.ip_address || metrics?.ip_address || 'N/D' },
       { label: 'Adaptador', value: metrics?.net_interface_name || 'N/D' },
-      { label: 'Envío (Subida)', value: metrics?.net_sent_kbps != null ? `${metrics.net_sent_kbps} Kbps` : 'N/D', color: 'text-amber-400' },
-      { label: 'Recepción (Bajada)', value: metrics?.net_recv_kbps != null ? `${metrics.net_recv_kbps} Kbps` : 'N/D', color: 'text-amber-400' },
+      { label: 'Envío (Subida)', value: metrics?.net_sent_kbps != null ? `${metrics.net_sent_kbps} Kbps` : 'N/D', tone: 'amber' },
+      { label: 'Recepción (Bajada)', value: metrics?.net_recv_kbps != null ? `${metrics.net_recv_kbps} Kbps` : 'N/D', tone: 'amber' },
       { label: 'Velocidad de Enlace', value: linkSpeed }
     ];
   }
@@ -57,7 +57,7 @@ export const getSpecsForTab = (activeTab, metrics, selectedHost, uptimeFormatted
     const vramTotalGb = metrics?.gpu_vram_total_mb != null ? (Number(metrics.gpu_vram_total_mb) / 1024).toFixed(1) : null;
     return [
       { label: 'Adaptador GPU', value: metrics?.gpu_name || 'Sin lecturas' },
-      { label: 'Uso 3D', value: metrics?.gpu_usage_pct != null ? `${metrics.gpu_usage_pct}%` : 'N/D', color: 'text-purple-400' },
+      { label: 'Uso 3D', value: metrics?.gpu_usage_pct != null ? `${metrics.gpu_usage_pct}%` : 'N/D', tone: 'purple' },
       {
         label: 'Memoria de GPU (VRAM)',
         value: vramTotalGb !== null ? `${vramUsedGb ?? '0.0'} / ${vramTotalGb} GB` : 'N/D'

@@ -8,6 +8,7 @@ import ComponentList from '../components/ComponentList';
 import ComponentDetail from '../components/ComponentDetail';
 import CardsView from '../components/CardsView';
 import HostStatusEmptyState from '../components/HostStatusEmptyState';
+import styles from '../styles/Dashboard.module.css';
 
 export default function DashboardContainer() {
   const {
@@ -40,10 +41,10 @@ export default function DashboardContainer() {
   const showLiveDashboard = hasMetrics && isOnline && !error;
 
   return (
-    <div className="min-h-screen bg-slate-950 pb-12 font-sans text-slate-100 relative overflow-x-hidden">
+    <div className={styles.page}>
       <WallpaperBackground bgImage={currentTheme.bgImage} />
 
-      <div className="relative z-10">
+      <div className={styles.contentLayer}>
         <NavbarContainer
           selectedHost={{
             ...selectedHost,
@@ -53,7 +54,7 @@ export default function DashboardContainer() {
           syncTime={lastUpdated}
         />
 
-        <main className="max-w-7xl mx-auto px-4 lg:px-8 space-y-4">
+        <main className={styles.main}>
           {showLiveDashboard && (
             <AlertBanner
               alertTriggered={alertTriggered}
@@ -87,7 +88,7 @@ export default function DashboardContainer() {
               onRefetch={refetch}
             />
           ) : viewMode === 'taskmgr' ? (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div className={styles.taskMgrGrid}>
               <ComponentList
                 componentsConfig={componentsConfig}
                 activeTab={activeTab}
@@ -112,4 +113,3 @@ export default function DashboardContainer() {
     </div>
   );
 }
-
