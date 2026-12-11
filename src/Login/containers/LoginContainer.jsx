@@ -8,6 +8,7 @@ import ModeSelector from '../components/ModeSelector';
 import FormMessage from '../components/FormMessage';
 import LoginForm from '../components/LoginForm';
 import RegisterForm from '../components/RegisterForm';
+import styles from '../styles/Login.module.css';
 
 export default function LoginContainer() {
   const { mode, setMode } = useLoginMode('login');
@@ -33,19 +34,19 @@ export default function LoginContainer() {
     mode === 'login' ? '' : register.successMessage;
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+    <div className={styles.page}>
       {/* Fondo con Wallpaper de Pantalla */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+      <div className={styles.wallpaper}>
         <img
           src="/backgrounds/quintuplets_master.jpg"
           alt="Wallpaper"
-          className="w-full h-full object-cover opacity-25 filter blur-[1px] scale-105"
+          className={styles.wallpaperImage}
         />
-        <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-xs" />
+        <div className={styles.wallpaperOverlay} />
       </div>
 
       {/* Tarjeta Central Cuadrada Minimalista */}
-      <div className="w-full max-w-md bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-none p-8 shadow-2xl relative z-10">
+      <div className={styles.card}>
         <LoginHeader />
 
         <ModeSelector mode={mode} onSelectMode={handleSelectMode} />
