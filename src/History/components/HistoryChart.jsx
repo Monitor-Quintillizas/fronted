@@ -9,18 +9,19 @@ import {
   Tooltip,
   Legend
 } from 'recharts';
+import styles from '../styles/History.module.css';
 
 export default function HistoryChart({ formattedChartData, metricFilter, hostname }) {
   return (
-    <section className="bg-slate-900/85 backdrop-blur-md border border-slate-800 rounded-none p-4 shadow-lg">
-      <div className="pb-3 mb-3 border-b border-slate-800">
-        <h3 className="text-xs font-semibold text-white">Curva de Telemetría Histórica</h3>
-        <p className="text-[11px] text-slate-400 mt-0.5">
-          Muestras obtenidas para <span className="text-slate-200 font-mono">{hostname}</span>
+    <section className={styles.chartCard}>
+      <div className={styles.chartHeader}>
+        <h3 className={styles.chartTitle}>Curva de Telemetría Histórica</h3>
+        <p className={styles.chartSubtitle}>
+          Muestras obtenidas para <span className={styles.chartHostname}>{hostname}</span>
         </p>
       </div>
 
-      <div className="w-full h-72 pt-1">
+      <div className={styles.chartContainer}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={formattedChartData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
             <defs>

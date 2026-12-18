@@ -7,6 +7,7 @@ import HistoryChart from '../components/HistoryChart';
 import HistoryTable from '../components/HistoryTable';
 import HistoryEmpty from '../components/HistoryEmpty';
 import { Loader2 } from 'lucide-react';
+import styles from '../styles/History.module.css';
 
 export default function HistoryContainer() {
   const {
@@ -30,28 +31,28 @@ export default function HistoryContainer() {
   } = useHistory();
 
   return (
-    <div className="min-h-screen bg-slate-950 pb-12 font-sans text-slate-100 relative overflow-x-hidden">
+    <div className={styles.page}>
       {/* Fondo con Wallpaper de Pantalla */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+      <div className={styles.wallpaper}>
         <img
           src="/backgrounds/quintuplets_master.jpg"
           alt="Wallpaper"
-          className="w-full h-full object-cover opacity-20 filter blur-[2px] scale-105"
+          className={styles.wallpaperImage}
         />
-        <div className="absolute inset-0 bg-slate-950/85" />
+        <div className={styles.wallpaperOverlay} />
       </div>
 
-      <div className="relative z-10">
+      <div className={styles.contentLayer}>
         <NavbarContainer selectedHost={selectedHost} onSelectHost={setSelectedHost} />
 
-        <main className="max-w-7xl mx-auto px-4 lg:px-8 space-y-4">
+        <main className={styles.main}>
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-blue-400 font-semibold tracking-wider uppercase">
+            <div className={styles.headerKicker}>
               <span>Telemetría Histórica</span>
-              <span className="text-slate-600">•</span>
-              <span className="text-slate-400">Consultas de Base de Datos</span>
+              <span className={styles.kickerDivider}>•</span>
+              <span className={styles.kickerSubtitle}>Consultas de Base de Datos</span>
             </div>
-            <h1 className="text-lg font-bold text-white tracking-tight mt-0.5">
+            <h1 className={styles.pageTitle}>
               Historial de Rendimiento del Equipo
             </h1>
           </div>
@@ -69,9 +70,9 @@ export default function HistoryContainer() {
           />
 
           {loading ? (
-            <div className="bg-slate-900/80 border border-slate-800 rounded-none p-14 text-center my-4 space-y-2">
-              <Loader2 className="w-7 h-7 animate-spin text-blue-500 mx-auto" />
-              <p className="text-xs font-mono text-slate-400">Consultando base de datos...</p>
+            <div className={styles.loadingBox}>
+              <Loader2 className={styles.loadingSpinner} />
+              <p className={styles.loadingText}>Consultando base de datos...</p>
             </div>
           ) : historyData.length === 0 ? (
             <HistoryEmpty serverMessage={serverMessage} />
