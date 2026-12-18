@@ -1,6 +1,6 @@
 # Módulo Frontend - Monitor Quintillizas
 
-## Single Page Application (SPA) en React 19 + Vite + Tailwind CSS
+## Single Page Application (SPA) en React 19 + Vite + CSS Modules
 **Carrera:** Ingeniería en Sistemas Computacionales (5to Semestre)  
 **Asignatura:** Programación Web / Sistemas Distribuidos  
 **Proyecto:** Monitor Quintillizas (Panel Web de Monitoreo y Telemetría en Tiempo Real)  
@@ -37,7 +37,7 @@ La interfaz implementa un diseño profesional y minimalista de bordes cuadrados 
 - **Cliente HTTP Centralizado:** Axios y endpoints declarativos con RTK Query.
 - **Librería de Gráficas de Series Temporales:** Recharts (Áreas con degradados neón e interpolación fluida).
 - **Iconografía:** Lucide React Icons.
-- **Estilos:** Tailwind CSS v4 con tokens minimalistas de alto contraste.
+- **Estilos:** CSS Modules encapsulados por sección (`*.module.css`) con tokens de color globales en `src/index.css`.
 - **Contenedorización:** Docker multi-etapa con servidor web Nginx Alpine.
 
 ---
@@ -139,13 +139,13 @@ front/
 │   │   └── styles/
 │   ├── App.jsx                 # Declaración de rutas SPA conectadas a los Containers
 │   ├── main.jsx                # Punto de entrada y montaje con Redux Provider y Router
-│   └── index.css               # Estilos globales y utilidades de Tailwind CSS v4
+│   └── index.css               # Estilos globales, reset, tipografía y variables de color (:root)
 ├── .env                        # Variables de entorno locales
 ├── .env.example                # Plantilla de variables de entorno requeridas
 ├── .gitignore                  # Exclusión de node_modules, .env y dist/
 ├── index.html                  # HTML base del sistema
 ├── package.json                # Dependencias y scripts de ejecución
-└── vite.config.js              # Configuración de compilación con Vite y Tailwind
+└── vite.config.js              # Configuración de compilación con Vite
 ```
 
 ---
@@ -159,8 +159,14 @@ Módulo/
 ├── components/   # Componentes puramente presentacionales (solo reciben props y retornan JSX)
 ├── containers/   # Contenedores inteligentes (conectan lógica, estado y despachan a componentes)
 ├── utils/        # Hooks personalizados (use*.js), helpers de cálculo y configuraciones
-└── styles/       # Hojas de estilo o utilidades CSS encapsuladas
+└── styles/       # Hojas de estilo encapsuladas (<Sección>.module.css)
 ```
+
+### Styles
+
+Cada sección del frontend (`Login`, `Navbar`, `Dashboard`, `History`, `Alerts`, `Users`) cuenta con su propio archivo `styles/<Sección>.module.css` (y `components/ProtectedRoute.module.css` para la ruta protegida), garantizando estilos encapsulados y sin colisiones entre módulos. Ninguna sección importa el módulo CSS de otra.
+
+El archivo global `src/index.css` contiene únicamente los estilos base globales (reset de `box-sizing`, `body`, `#root`, barra de desplazamiento) y las variables de color y tipografía en `:root`, las cuales son consumidas mediante `var(...)` en todos los módulos CSS.
 
 ### Resumen de Refactorizaciones por Issue:
 
