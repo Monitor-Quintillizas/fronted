@@ -6,6 +6,7 @@ import ThresholdTable from '../components/ThresholdTable';
 import ThresholdModal from '../components/ThresholdModal';
 import DeleteThresholdModal from '../components/DeleteThresholdModal';
 import { Plus } from 'lucide-react';
+import styles from '../styles/Alerts.module.css';
 
 export default function AlertsContainer() {
   const {
@@ -36,31 +37,31 @@ export default function AlertsContainer() {
   } = useAlerts();
 
   return (
-    <div className="min-h-screen bg-slate-950 pb-12 font-sans text-slate-100 relative overflow-x-hidden">
+    <div className={styles.page}>
       {/* Fondo con Wallpaper de Pantalla */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+      <div className={styles.wallpaper}>
         <img
           src="/backgrounds/quintuplets_master.jpg"
           alt="Wallpaper"
-          className="w-full h-full object-cover opacity-20 filter blur-[2px] scale-105"
+          className={styles.wallpaperImage}
         />
-        <div className="absolute inset-0 bg-slate-950/85" />
+        <div className={styles.wallpaperOverlay} />
       </div>
 
-      <div className="relative z-10">
+      <div className={styles.contentLayer}>
         {/* Top Navigation */}
         <NavbarContainer selectedHost={selectedHost} onSelectHost={setSelectedHost} />
 
-        <main className="max-w-7xl mx-auto px-4 lg:px-8 space-y-4">
+        <main className={styles.main}>
           {/* Header Ribbon & Action */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-slate-800">
+          <div className={styles.headerRibbon}>
             <div>
-              <div className="flex items-center gap-2 text-xs font-mono text-blue-400 font-semibold tracking-wider uppercase">
+              <div className={styles.headerKicker}>
                 <span>Gestión de Reglas</span>
-                <span className="text-slate-600">•</span>
-                <span className="text-slate-400">Servicios Backend PHP</span>
+                <span className={styles.kickerDivider}>•</span>
+                <span className={styles.kickerSubtitle}>Servicios Backend PHP</span>
               </div>
-              <h1 className="text-lg font-bold text-white tracking-tight mt-0.5">
+              <h1 className={styles.pageTitle}>
                 Configuración de Umbrales de Alerta
               </h1>
             </div>
@@ -68,9 +69,9 @@ export default function AlertsContainer() {
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-semibold px-4 py-2 rounded-none text-xs transition-all shadow-sm cursor-pointer"
+              className={styles.createButton}
             >
-              <Plus className="w-4 h-4" />
+              <Plus className={styles.createButtonIcon} />
               <span>Crear Regla de Umbral</span>
             </button>
           </div>
