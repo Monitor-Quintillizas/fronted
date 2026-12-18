@@ -49,9 +49,9 @@ export const useUsers = () => {
       isPrimaryAdmin,
       canDelete: isPrimaryAdmin ? false : (isAdmin || isMe),
       cpuPercentage: Math.min(100, Math.max(0, cpuVal)),
-      cpuBarColor: cpuVal > 80 ? 'bg-rose-500' : 'bg-red-500',
+      isCpuHigh: cpuVal > 80,
       ramPercentage: Math.min(100, Math.max(0, ramVal)),
-      ramBarColor: ramVal > 85 ? 'bg-rose-500' : 'bg-sky-500',
+      isRamHigh: ramVal > 85,
       lastActivity: u.last_seen_at
         ? u.last_seen_at.slice(11, 19)
         : (u.last_login_at ? u.last_login_at.slice(11, 19) : 'N/D'),

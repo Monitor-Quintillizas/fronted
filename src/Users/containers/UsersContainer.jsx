@@ -6,6 +6,7 @@ import UsersSummary from '../components/UsersSummary';
 import UsersTable from '../components/UsersTable';
 import DeleteUserModal from '../components/DeleteUserModal';
 import { Users as UsersIcon, RefreshCw } from 'lucide-react';
+import styles from '../styles/Users.module.css';
 
 export default function UsersContainer() {
   const {
@@ -28,49 +29,49 @@ export default function UsersContainer() {
   } = useUsers();
 
   return (
-    <div className="min-h-screen bg-slate-950 pb-12 font-sans text-slate-100 relative overflow-x-hidden">
+    <div className={styles.page}>
       {/* Fondo con Wallpaper de Pantalla */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+      <div className={styles.wallpaper}>
         <img
           src="/backgrounds/quintuplets_master.jpg"
           alt="Wallpaper"
-          className="w-full h-full object-cover opacity-20 filter blur-[2px] scale-105"
+          className={styles.wallpaperImage}
         />
-        <div className="absolute inset-0 bg-slate-950/85" />
+        <div className={styles.wallpaperOverlay} />
       </div>
 
-      <div className="relative z-10">
+      <div className={styles.contentLayer}>
         <NavbarContainer />
 
-        <main className="max-w-7xl mx-auto px-4 lg:px-8 space-y-4">
+        <main className={styles.main}>
           {/* Encabezado */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-slate-800">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-none bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                <UsersIcon className="w-4 h-4" />
+          <div className={styles.headerRibbon}>
+            <div className={styles.headerLeft}>
+              <div className={styles.headerIconWrap}>
+                <UsersIcon className={styles.headerIcon} />
               </div>
               <div>
-                <h1 className="text-lg font-bold text-white tracking-tight flex items-center gap-2">
+                <h1 className={styles.pageTitle}>
                   Cuentas de Usuario & Rendimiento
                   {isAdmin && (
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-none bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                    <span className={styles.adminBadge}>
                       Panel Admin
                     </span>
                   )}
                 </h1>
-                <p className="text-xs text-slate-400">
+                <p className={styles.pageSubtitle}>
                   Supervisión de sesiones activas y consumo de recursos por cuenta
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className={styles.headerActions}>
               <button
                 type="button"
                 onClick={() => refetch()}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-semibold rounded-none border border-slate-800 transition-all cursor-pointer"
+                className={styles.refreshButton}
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-400' : ''}`} />
+                <RefreshCw className={loading ? styles.refreshIconSpin : styles.refreshIcon} />
                 <span>Actualizar</span>
               </button>
             </div>

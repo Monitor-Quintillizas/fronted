@@ -1,5 +1,6 @@
 import React from 'react';
 import { Trash2, Server } from 'lucide-react';
+import styles from '../styles/Users.module.css';
 
 export default function UserRow({ user, onDeleteClick }) {
   const {
@@ -13,68 +14,60 @@ export default function UserRow({ user, onDeleteClick }) {
     current_host,
     last_cpu,
     cpuPercentage,
-    cpuBarColor,
+    isCpuHigh,
     last_ram,
     ramPercentage,
-    ramBarColor,
+    isRamHigh,
     lastActivity,
     initials
   } = user;
 
   return (
-    <tr
-      className={`hover:bg-slate-800/40 transition-colors ${
-        isMe ? 'bg-blue-500/5' : ''
-      }`}
-    >
+    <tr className={`${styles.userRow} ${isMe ? styles.userRowMe : ''}`}>
       {/* Usuario */}
-      <td className="py-3 px-4">
-        <div className="flex items-center gap-2.5">
+      <td className={styles.cell}>
+        <div className={styles.userCellInner}>
           <div
-            className={`w-7 h-7 rounded-none flex items-center justify-center text-xs font-bold font-mono ${
-              isUserAdmin
-                ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                : 'bg-slate-800 text-slate-300 border border-slate-700'
+            className={`${styles.avatar} ${
+              isUserAdmin ? styles.avatarAdmin : styles.avatarUser
             }`}
           >
             {initials}
           </div>
           <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-semibold text-slate-100">{username}</span>
+            <div className={styles.usernameRow}>
+              <span className={styles.usernameText}>{username}</span>
               {isMe && (
-                <span className="text-[9px] px-1 py-0.2 rounded-none bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                <span className={styles.meBadge}>
                   Tú
                 </span>
               )}
             </div>
-            <span className="text-[10px] text-slate-400 block">{email}</span>
+            <span className={styles.emailText}>{email}</span>
           </div>
         </div>
       </td>
 
       {/* Estado */}
-      <td className="py-3 px-4">
+      <td className={styles.cell}>
         {is_online ? (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-none text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            <span className="w-1.5 h-1.5 rounded-none bg-emerald-400 animate-pulse" />
+          <span className={styles.statusOnline}>
+            <span className={styles.statusOnlineDot} />
             En línea
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-none text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">
-            <span className="w-1.5 h-1.5 rounded-none bg-slate-500" />
+          <span className={styles.statusOffline}>
+            <span className={styles.statusOfflineDot} />
             Inactivo
           </span>
         )}
       </td>
 
       {/* Rol */}
-      <td className="py-3 px-4">
+      <td className={styles.cell}>
         <span
-          className={`text-[10px] font-semibold px-2 py-0.5 rounded-none ${
-            isUserAdmin
-              ? 'bg-purple-500/10 text-purple-400 border border-purple-500/20'
-              : 'bg-slate-800 text-slate-300'
+          className={`${styles.roleBadge} ${
+            isUserAdmin ? styles.roleAdmin : styles.roleUser
           }`}
         >
           {isUserAdmin ? 'Administrador' : 'Usuario'}
@@ -82,23 +75,25 @@ export default function UserRow({ user, onDeleteClick }) {
       </td>
 
       {/* Equipo */}
-      <td className="py-3 px-4 font-mono text-slate-300 text-[11px]">
-        <div className="flex items-center gap-1.5">
-          <Server className="w-3 h-3 text-slate-500" />
+      <td className={styles.cellHost}>
+        <div className={styles.hostInner}>
+          <Server className={styles.hostIcon} />
           <span>{current_host || 'Mi Computadora'}</span>
         </div>
       </td>
 
       {/* CPU */}
-      <td className="py-3 px-4">
-        <div className="w-24 space-y-1">
-          <div className="flex justify-between text-[10px] font-mono">
-            <span className="text-slate-400">CPU</span>
-            <span className="text-slate-200 font-bold">{last_cpu}%</span>
+      <td className={styles.cell}>
+        <div className={styles.metricBox}>
+          <div className={styles.metricHeader}>
+            <span className={styles.metricLabel}>CPU</span>
+            <span className={styles.metricValue}>{last_cpu}%</span>
           </div>
-          <div className="w-full h-1 bg-slate-800 rounded-none overflow-hidden">
+          <div className={styles.progressTrack}>
             <div
-              className={`h-full ${cpuBarColor}`}
+              className={`${styles.progressFill} ${
+                isCpuHigh ? styles.progressHigh : styles.progressCpuNormal
+              }`}
               style={{ width: `${cpuPercentage}%` }}
             />
           </div>
@@ -106,15 +101,17 @@ export default function UserRow({ user, onDeleteClick }) {
       </td>
 
       {/* RAM */}
-      <td className="py-3 px-4">
-        <div className="w-24 space-y-1">
-          <div className="flex justify-between text-[10px] font-mono">
-            <span className="text-slate-400">RAM</span>
-            <span className="text-slate-200 font-bold">{last_ram}%</span>
+      <td className={styles.cell}>
+        <div className={styles.metricBox}>
+          <div className={styles.metricHeader}>
+            <span className={styles.metricLabel}>RAM</span>
+            <span className={styles.metricValue}>{last_ram}%</span>
           </div>
-          <div className="w-full h-1 bg-slate-800 rounded-none overflow-hidden">
+          <div className={styles.progressTrack}>
             <div
-              className={`h-full ${ramBarColor}`}
+              className={`${styles.progressFill} ${
+                isRamHigh ? styles.progressHigh : styles.progressRamNormal
+              }`}
               style={{ width: `${ramPercentage}%` }}
             />
           </div>
@@ -122,25 +119,25 @@ export default function UserRow({ user, onDeleteClick }) {
       </td>
 
       {/* Última Actividad */}
-      <td className="py-3 px-4 font-mono text-slate-400 text-[10px]">
+      <td className={styles.cellActivity}>
         {lastActivity}
       </td>
 
       {/* Acciones */}
-      <td className="py-3 px-4 text-right">
+      <td className={styles.cellActions}>
         {isPrimaryAdmin ? (
-          <span className="text-[10px] text-slate-500 italic">Admin Principal</span>
+          <span className={styles.primaryAdminText}>Admin Principal</span>
         ) : canDelete ? (
           <button
             type="button"
             onClick={() => onDeleteClick(user)}
-            className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] text-rose-400 hover:text-white bg-rose-500/10 hover:bg-rose-600 border border-rose-500/20 rounded-none transition-all cursor-pointer"
+            className={styles.deleteRowButton}
           >
-            <Trash2 className="w-3 h-3" />
+            <Trash2 className={styles.deleteRowIcon} />
             <span>{isMe ? 'Eliminar cuenta' : 'Eliminar'}</span>
           </button>
         ) : (
-          <span className="text-slate-600">-</span>
+          <span className={styles.noActionDash}>-</span>
         )}
       </td>
     </tr>

@@ -1,36 +1,37 @@
 import React from 'react';
 import UserRow from './UserRow';
+import styles from '../styles/Users.module.css';
 
 export default function UsersTable({ usersList, onDeleteClick }) {
   return (
-    <section className="bg-slate-900/85 backdrop-blur-md border border-slate-800 rounded-none overflow-hidden shadow-xl">
-      <div className="p-3.5 border-b border-slate-800 bg-slate-900/90 flex items-center justify-between">
-        <h3 className="text-xs font-bold text-white flex items-center gap-2">
+    <section className={styles.tableSection}>
+      <div className={styles.tableHeader}>
+        <h3 className={styles.tableTitle}>
           <span>Cuentas de Usuario Activas</span>
         </h3>
-        <span className="text-[11px] text-slate-400 font-mono">
-          Base de Datos: <span className="text-emerald-400">Conectada</span>
+        <span className={styles.dbStatus}>
+          Base de Datos: <span className={styles.dbConnected}>Conectada</span>
         </span>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse text-xs">
+      <div className={styles.tableScroll}>
+        <table className={styles.table}>
           <thead>
-            <tr className="border-b border-slate-800 bg-slate-950/70 text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
-              <th className="py-2.5 px-4">Usuario</th>
-              <th className="py-2.5 px-4">Estado</th>
-              <th className="py-2.5 px-4">Rol</th>
-              <th className="py-2.5 px-4">Equipo Monitoreado</th>
-              <th className="py-2.5 px-4">Carga CPU</th>
-              <th className="py-2.5 px-4">Carga RAM</th>
-              <th className="py-2.5 px-4">Última Actividad</th>
-              <th className="py-2.5 px-4 text-right">Acciones</th>
+            <tr className={styles.tableHeadRow}>
+              <th className={styles.tableHeadCell}>Usuario</th>
+              <th className={styles.tableHeadCell}>Estado</th>
+              <th className={styles.tableHeadCell}>Rol</th>
+              <th className={styles.tableHeadCell}>Equipo Monitoreado</th>
+              <th className={styles.tableHeadCell}>Carga CPU</th>
+              <th className={styles.tableHeadCell}>Carga RAM</th>
+              <th className={styles.tableHeadCell}>Última Actividad</th>
+              <th className={styles.tableHeadCellRight}>Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody>
             {usersList.length === 0 ? (
               <tr>
-                <td colSpan="8" className="py-6 text-center text-slate-500">
+                <td colSpan="8" className={styles.emptyCell}>
                   No se encontraron cuentas registradas.
                 </td>
               </tr>
